@@ -1,7 +1,7 @@
 {
   "name": "tts",
   "description": "Reads Claude's replies aloud on macOS with a natural local voice (Kokoro).",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Yunus Gülcü"
   },

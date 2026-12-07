@@ -5,10 +5,10 @@
 here=$(cd "$(dirname "$0")" && pwd)
 home=${CLAUDE_TTS_HOME:-$HOME/.local/share/claude-tts}
 
-uv_version=0.9.18
+uv_version=0.13.13
 case $(uname -m) in
-  arm64) uv_arch=aarch64 uv_sha=dc3bee4abbb3bac267a3985a23ea7617d19d41ff381dbaf560ba415ad65af68f ;;
-  *) uv_arch=x86_64 uv_sha=f86836c637333c65bbc7902acc9c49888eef9fbd15dccbc1946b10e30b041073 ;;
+  arm64) uv_arch=aarch64 uv_sha=9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5 ;;
+  *) uv_arch=x86_64 uv_sha=3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5 ;;
 esac
 uv_url=https://github.com/astral-sh/uv/releases/download/$uv_version/uv-$uv_arch-apple-darwin.tar.gz
 python_version=3.12.12
@@ -16,7 +16,7 @@ models_url=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-f
 model_sha=7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
 voices_sha=bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
 
-mkdir -p "$home/models" "$home/bin"
+mkdir -p "$home/models" "$home/bin" && chmod 700 "$home" # owner-only: last/ holds reply text; 0.1.0 left it readable to other users
 log() { echo "$(date '+%F %T') install  $*" >>"$home/log"; }
 notice() { echo "$*" >>"$home/notices"; } # tts.sh shows these in Claude Code at the next reply or /tts
 fail() { # tts.sh waits 10 minutes after a failure before starting us again
@@ -45,7 +45,9 @@ if [ "$("$home/bin/uv" --version 2>/dev/null | cut -d' ' -f2)" != "$uv_version" 
   tar -xzf "$home/bin/uv.tar.gz" -C "$home/bin" --strip-components 1 && rm "$home/bin/uv.tar.gz" || fail "could not unpack uv"
 fi
 
-export UV_PYTHON_INSTALL_DIR=$home/python UV_NO_CACHE=1 UV_PYTHON_PREFERENCE=only-managed
+# UV_NO_CONFIG: a uv.toml or pyproject.toml in the working directory or above (a user's project,
+# if this is ever started from one) would otherwise steer the index or the Python download.
+export UV_PYTHON_INSTALL_DIR=$home/python UV_NO_CACHE=1 UV_PYTHON_PREFERENCE=only-managed UV_NO_CONFIG=1
 if [ "$(cat "$home/installed" 2>/dev/null)" != "$stamp" ] || ! "$home/venv/bin/python" -I -c 'import kokoro_onnx, sounddevice, soundfile' 2>/dev/null; then
   log "creating Python $python_version env"
   "$home/bin/uv" venv -q --clear --python $python_version "$home/venv" >>"$home/log" 2>&1 &&

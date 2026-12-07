@@ -10,7 +10,12 @@ home=${CLAUDE_TTS_HOME:-$HOME/.local/share/claude-tts} # everything this plugin 
 off=$home/off volfile=$home/volume speedfile=$home/speed debug=$home/debug
 last=$home/last # per session: <id>.txt = last reply, <id>.cmd = the turn in progress is a /tts command
 marker=claude-tts-player # in every player's arguments and nowhere in $home's path, so pkill -f finds just them
+umask 077 # reply text stays owner-only, like Claude Code's own transcripts
 [ -d "$last" ] || mkdir -p "$last"
+chmod 700 "$home" # every run, not only at setup: a folder made by 0.1.0 is readable to other users, and setup is skipped while speech is off
+# Never run from the user's project: sounddevice loads a libportaudio.dylib found in the working
+# directory, and uv reads its config there. Every path below is absolute.
+cd "$home" || exit 0
 
 log_always() { echo "$(date '+%F %T') ${sid:0:8} $*" >>"$home/log"; }
 log() { [ -f "$debug" ] || return 0; log_always "$@"; }
