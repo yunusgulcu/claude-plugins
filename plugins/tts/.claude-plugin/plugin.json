@@ -1,0 +1,9 @@
+{
+  "name": "tts",
+  "description": "Reads Claude's replies aloud on macOS with a natural local voice (Kokoro).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yunus Gülcü"
+  },
+  "repository": "https://github.com/yunusgulcu/claude-plugins"
+}

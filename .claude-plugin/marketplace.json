@@ -1,0 +1,12 @@
+{
+  "name": "yunusgulcu",
+  "owner": {
+    "name": "Yunus Gülcü"
+  },
+  "plugins": [
+    {
+      "name": "tts",
+      "source": "./plugins/tts"
+    }
+  ]
+}

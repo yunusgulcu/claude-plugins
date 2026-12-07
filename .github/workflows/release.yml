@@ -1,0 +1,25 @@
+# Every push and pull request: each changed plugin must have a raised version and a changelog entry.
+# On main, each plugin's current version is then tagged <plugin>-v<version>.
+name: release
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check versions
+        run: scripts/check-versions.sh "${{ github.event.pull_request.base.sha || github.event.before }}"
+      - name: Tag releases
+        if: github.event_name == 'push'
+        run: |
+          for dir in plugins/*/; do
+            tag="$(basename "$dir")-v$(jq -r .version "$dir.claude-plugin/plugin.json")"
+            git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { git tag "$tag" && git push origin "$tag"; }
+          done
