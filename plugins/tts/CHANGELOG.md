@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 - 2026-12-08
+
+Claude can say something aloud on its own when you need to hear it now: it's blocked on your decision, a long task finished or failed, or something broke. The message also shows on screen, in case you miss it. While speech is on, each session starts with a short note telling Claude when to do this. Speech now has three levels: `/tts all` reads every reply (the default), `/tts important` reads only what Claude chooses to say aloud, `/tts off` reads nothing. A bare `/tts` no longer toggles: it stops what's being read and shows the level. If you had speech off, it stays off. Volume is now `/tts volume 30` instead of `/tts 30`, and no longer turns speech on.
+
+Links, long paths, commit hashes, keys and long numbers are no longer spelled out. You hear a link's label or site, a file's name, or "a hash", "an ID", "a number" instead.
+
+Uninstalling now leaves nothing behind: everything the plugin stores moved from `~/.local/share/claude-tts` into its data folder, which Claude Code deletes with the plugin. Updating moves it over and sets the voice up again once (packages only, the model is kept).
+
+Licensed under GPL-3.0-only.
+
 ## 0.1.1 - 2026-12-07
 
 Security: the player no longer runs from your project folder, where a planted `libportaudio.dylib` would have been loaded and run on every spoken reply; setup also ignores uv config files. uv is raised from 0.9.18 to 0.13.13, which clears three published advisories. Stored reply text is readable only by you. Updating sets the voice up again once (packages only, the model is kept).

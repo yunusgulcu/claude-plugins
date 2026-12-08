@@ -9,25 +9,33 @@ claude plugin marketplace add yunusgulcu/claude-plugins
 claude plugin install tts@yunusgulcu
 ```
 
-On first use the plugin sets itself up in the background (about 600 MB, a few minutes). Replies stay silent until that's done; `/tts` tells you if it's still setting up. Needs macOS with `jq` (built into macOS 15+). Tested on Apple Silicon with Claude Code 2.1.337.
+Claude Code doesn't update plugins from this marketplace unless you ask it to. Turn on auto-update in `/plugin`, under **Marketplaces**, `yunusgulcu`, or update by hand with `claude plugin update tts@yunusgulcu`.
+
+On first use the plugin sets itself up in the background (about 600 MB, a few minutes). Replies stay silent until that's done; `/tts` tells you if it's still setting up. Needs macOS with `jq` (built into macOS 15+). Tested on Apple Silicon with Claude Code 2.1.340.
 
 ## Use
 
-| Command          | What it does                                       |
-| ---------------- | -------------------------------------------------- |
-| `/tts`           | Speech on or off. Off stops a reply mid-sentence.  |
-| `/tts 30`        | Volume in percent (default 50).                    |
-| `/tts speed 1.2` | Speaking speed, 0.5 to 2 (default 1.1).            |
-| `/tts again`     | Re-reads the last reply, even while speech is off. |
+| Command          | What it does                                                        |
+| ---------------- | ------------------------------------------------------------------- |
+| `/tts`           | Stops what's being read and shows the level.                        |
+| `/tts all`       | Reads every reply, and what Claude chooses to say aloud (default).  |
+| `/tts important` | Reads only what Claude chooses to say aloud.                        |
+| `/tts off`       | Reads nothing.                                                      |
+| `/tts volume 30` | Volume in percent, 1 to 100 (default 50).                           |
+| `/tts speed 1.2` | Speaking speed, 0.5 to 2 (default 1.1).                             |
+| `/tts again`     | Re-reads the last reply, at any level.                              |
 
-Only replies to messages you typed are read. Replies to background tasks stay silent, and code blocks are skipped. Settings apply to every session.
+Only replies to messages you typed are read. Replies to background tasks stay silent, and code blocks are skipped. Links, long paths, commit hashes, keys and long numbers aren't spelled out: you hear the link's label or site, the file's name, or "a hash", "an ID", "a number". Settings apply to every session.
+
+Claude chooses to say something aloud when you need to hear it now: it's blocked on your decision, a long task finished or failed, or something broke. The message also shows on screen, in case you miss it. Only the main session does this, never its subagents. At `all`, a reply that ends while such a message is still playing isn't read, so it doesn't cut the message off; `/tts again` reads it.
 
 ## What it stores
 
-Everything lives in `~/.local/share/claude-tts`:
+Everything lives in the plugin's data folder, `~/.claude/plugins/data/tts-yunusgulcu`:
 
 - its own uv, Python, packages and the voice model, each pinned and checksum-verified (`scripts/install.sh`, `scripts/requirements.txt`)
 - the text of each session's last reply, for `/tts again`, deleted after 7 days
+- the text of the last message Claude spoke on its own, until the next one replaces it
 
 Something off? `/tts debug` records why each reply was or wasn't read, plus the text and audio of spoken replies, for 2 days. Setup failures show up as a notice in Claude Code.
 
@@ -35,5 +43,12 @@ Something off? `/tts debug` records why each reply was or wasn't read, plus the 
 
 ```Shell
 claude plugin uninstall tts@yunusgulcu
-rm -rf ~/.local/share/claude-tts
 ```
+
+Claude Code deletes the data folder with the plugin, so nothing is left behind.
+
+Versions before 0.2.0 kept everything in `~/.local/share/claude-tts`. Updating moves it into the data folder and leaves a link in its place for two weeks, for sessions still running the old version. If you uninstall a version before 0.2.0, or within two weeks of updating from one, also run `rm -rf ~/.local/share/claude-tts`.
+
+## License
+
+GPL-3.0-only, see [LICENSE](../../LICENSE).

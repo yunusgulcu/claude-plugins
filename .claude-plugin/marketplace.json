@@ -3,6 +3,7 @@
   "owner": {
     "name": "Yunus Gülcü"
   },
+  "description": "Claude Code plugins by Yunus Gülcü.",
   "plugins": [
     {
       "name": "tts",

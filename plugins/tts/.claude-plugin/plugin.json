@@ -1,9 +1,18 @@
 {
   "name": "tts",
   "description": "Reads Claude's replies aloud on macOS with a natural local voice (Kokoro).",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": {
     "name": "Yunus Gülcü"
   },
-  "repository": "https://github.com/yunusgulcu/claude-plugins"
+  "repository": "https://github.com/yunusgulcu/claude-plugins",
+  "homepage": "https://github.com/yunusgulcu/claude-plugins/tree/main/plugins/tts",
+  "keywords": [
+    "tts",
+    "speech",
+    "voice",
+    "macos",
+    "kokoro"
+  ],
+  "license": "GPL-3.0-only"
 }

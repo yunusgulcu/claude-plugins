@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (C) 2026 Yunus Gülcü
+# SPDX-License-Identifier: GPL-3.0-only
 # Fails when a plugin changed since <base> without a proper release: Claude Code only delivers an
 # update when the version in plugin.json goes up, so an unbumped change never reaches anyone.
 # Usage: scripts/check-versions.sh <base-commit>   (CI runs it; run it yourself before pushing)
