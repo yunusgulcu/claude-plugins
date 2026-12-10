@@ -1,0 +1,17 @@
+{
+  "name": "later",
+  "description": "A later list shared by every Claude Code session, with dated reminders. Claude sees an item only when you pick it or ask about the list.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yunus Gülcü"
+  },
+  "repository": "https://github.com/yunusgulcu/claude-plugins",
+  "homepage": "https://github.com/yunusgulcu/claude-plugins/tree/main/plugins/later",
+  "keywords": [
+    "todo",
+    "reminders",
+    "later",
+    "backlog"
+  ],
+  "license": "GPL-3.0-only"
+}

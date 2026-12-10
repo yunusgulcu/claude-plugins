@@ -8,6 +8,10 @@
     {
       "name": "tts",
       "source": "./plugins/tts"
+    },
+    {
+      "name": "later",
+      "source": "./plugins/later"
     }
   ]
 }
