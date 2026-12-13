@@ -1,7 +1,8 @@
 #!/bin/bash
 # Copyright (C) 2026 Yunus Gülcü
 # SPDX-License-Identifier: GPL-3.0-only
-# Stop hook: reads Claude's finished reply aloud. `tts.sh command <data-folder> <session-id> [arg]` is the /tts command;
+# Stop hook: reads Claude's finished reply aloud. `tts.sh command <data-folder> <session-id> [arg]` is the /tts command,
+# run by hooks/register.ts the moment it is typed, with no turn of Claude's;
 # `tts.sh say` is the PostToolUse hook that speaks the tts:say skill's message, at levels all and important,
 # and shows it to the user too, in case they missed the audio.
 # Problems go to the user ($home/notices, shown as the hook's systemMessage or by /tts), never to
@@ -16,7 +17,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 old=$HOME/.local/share/claude-tts # where 0.1.x kept everything
 home=${CLAUDE_TTS_HOME:-${CLAUDE_PLUGIN_DATA:-$old}} # everything this plugin stores; Claude Code deletes its data folder on uninstall
 levelfile=$home/level volfile=$home/volume speedfile=$home/speed debug=$home/debug
-last=$home/last # per session: <id>.txt = last reply, <id>.cmd = the turn in progress is a /tts command
+last=$home/last # per session: <id>.txt = last reply
 marker=claude-tts-player # in every player's arguments and nowhere in $home's path, so pkill -f finds just them
 umask 077 # reply text stays owner-only, like Claude Code's own transcripts
 # Move 0.1.x's folder into the data folder, so uninstalling leaves nothing behind. The link left in its place
@@ -73,7 +74,6 @@ speak() { # reason, text file[, player name]
 
 if [ "$1" = command ]; then
   sid=$2 arg=$3
-  echo "$arg" >"$last/$sid.cmd"
   setting_up="The voice is still being set up (one-time download, a few minutes)."
   [ -f "$home/install-failed" ] && setting_up="Voice setup failed and will be retried on a later reply. Details: $home/log"
   status() {
@@ -114,7 +114,7 @@ if [ "$1" = command ]; then
 fi
 
 if [ "$1" = start ]; then # SessionStart: stdout becomes Claude's context. A skill description alone never got tts:say called, so the rules live here
-  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks one or two plain sentences aloud, reaching a user who may be away from the screen. Speaking interrupts them, so keep it for what they must know now, at two moments: right before you stop to ask them a question or wait for their decision, and when a task that ran for minutes finishes or fails. Everything else goes in your written reply as usual."
+  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks plain text aloud, reaching a user who may be away from the screen. When the user asks you to read or say something to them (\"read me\", \"read it out\", \"say it\"), pass that text to tts:say. Otherwise speaking interrupts them, so keep it to one or two sentences they must know now, at two moments: right before you stop to ask them a question or wait for their decision, and when a task that ran for minutes finishes or fails. Everything else goes in your written reply as usual."
   exit 0
 fi
 
@@ -142,15 +142,7 @@ trap 'n=$(notices) && jq -n --arg m "tts: $n" "{systemMessage: \$m}"' EXIT # the
 { IFS= read -r sid; IFS= read -r transcript; t=$(sed '/^[[:space:]]*```/,/^[[:space:]]*```/d' | tr -d '*#`|'); } \
   < <(jq -r '.session_id // "none", .transcript_path // "", .last_assistant_message // ""')
 
-# The reply to a /tts command is never saved as "the last reply", and after `again` or a bare /tts
-# (a stop) it isn't spoken either: it would cut the replay off, or break the silence. A marker older than 5 minutes is from a turn that never finished.
 text=$last/$sid.txt
-fresh=$(find "$last/$sid.cmd" -mmin -5 2>/dev/null) cmd=$(cat "$last/$sid.cmd" 2>/dev/null)
-rm -f "$last/$sid.cmd"
-if [ -n "$fresh" ]; then
-  [ "$cmd" = again ] || [ -z "$cmd" ] && silent "reply to /tts${cmd:+ $cmd}"
-  text=$home/confirmation.txt
-fi
 [ -n "$t" ] || silent "reply has no text to read"
 printf '%s' "$t" >"$text" # saved even when not spoken, for /tts again
 { # housekeeping, off the reply's path
