@@ -26,6 +26,8 @@ Dates you can type: `in 3 days`, `in a week`, `two weeks from now`, `2w`, `tomor
 
 Only you see what `/later` prints. Claude sees only the `/later` line you typed, in that session. `/later` saves your words as typed and understands only a date phrase and `after #N`; it can't tell what "this" or "that task" means. To have Claude write the item from the conversation, so it still makes sense weeks later, ask in your own words: "put following up on this on my later list for next week". Claude can also list, reword, redate and remove items when you ask it to triage the list.
 
+"Add it to later" puts an item here; a todo goes here only if you say so.
+
 Each item keeps the folder and session it was added from, and `/later do` passes both to Claude so it can find the original context.
 
 ## Privacy

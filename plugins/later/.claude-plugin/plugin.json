@@ -1,7 +1,7 @@
 {
   "name": "later",
   "description": "A later list shared by every Claude Code session, with dated reminders. Claude sees an item only when you pick it or ask about the list.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Yunus Gülcü"
   },

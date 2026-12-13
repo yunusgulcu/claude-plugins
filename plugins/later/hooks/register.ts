@@ -180,14 +180,15 @@ export const register: Register = on => {
     await $.tool.register({
       name: 'later',
       description:
-        "The user's later list: todos and dated reminders shared by every session. " +
+        "The user's later list: things put off to a later day or session, with dated reminders, shared by every session. " +
+        'Not every todo belongs here, but "add it to later" always does. ' +
         'list: every item with its id, date, link, folder, session and whether it is open. ' +
         'add: save `text`, worded so a session weeks from now, without this conversation, knows what to do and where ' +
         '(repo, file, PR, ticket, link); `due` (YYYY-MM-DD) is the day it starts showing and reminding, left out for no date; ' +
         '`after` (an item id) keeps it hidden until that item is removed, for work that waits on other work: add the ' +
         'awaited work first when it is not on the list. update: change `text`, `due` ("" clears it) and/or `after` ' +
         '(0 clears it) of item `id`. remove: delete item `id` once done; items waiting on it open.',
-      whenToUse: 'The user asks to add to, read or triage their later list or a reminder for later.',
+      whenToUse: 'The user asks to add something to later, to read or triage their later list, or for a reminder on a later day.',
       inputSchema: {
         type: 'object',
         properties: {
