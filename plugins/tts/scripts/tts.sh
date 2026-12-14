@@ -9,7 +9,7 @@
 # Claude: a Stop hook that reports an error to the model makes it keep working.
 # Debugging is off by default. `/tts debug` turns it on: $home/log then gets one line per decision
 # and $home/audio keeps each spoken reply's text and audio for 2 days. Failures are always logged.
-[[ $OSTYPE == darwin* ]] || { [ "$1" = command ] && echo "Speech needs macOS"; exit 0; }
+[[ $OSTYPE == darwin* || $OSTYPE == linux* ]] || { [ "$1" = command ] && echo "Speech needs macOS or Linux"; exit 0; }
 # A skill's command gets the data folder inline, not in its environment. A /tts typed in a session
 # started before 0.2.0 sends the session id there instead; a data folder starts with /.
 [ "$1" = command ] && [[ -z $2 || $2 == /* ]] && { CLAUDE_PLUGIN_DATA=$2; set -- command "${@:3}"; }
@@ -48,10 +48,12 @@ notices() { # prints pending notices once, then clears them
 
 stop_playing() { pkill -f "$marker" && log "$1: stopped the player"; }
 
-ready() { # false until the setup matches this version of the plugin; starts it (lockf: one at a time)
+ready() { # false until the setup matches this version of the plugin; starts it (the lock: one at a time)
   [ "$(cat "$home/installed" 2>/dev/null)" = "$(cat "$here/install.sh" "$here/requirements.txt" | cksum)" ] && return
   [ -n "$(find "$home/install-failed" -mmin -10 2>/dev/null)" ] && return 1 # failed moments ago: don't hammer
-  CLAUDE_TTS_HOME=$home nohup lockf -s -t 0 "$home/install.lock" bash "$here/install.sh" >/dev/null 2>&1 &
+  local lock=(lockf -s -t 0) # macOS; Linux has flock instead
+  command -v lockf >/dev/null || lock=(flock -n)
+  CLAUDE_TTS_HOME=$home nohup "${lock[@]}" "$home/install.lock" bash "$here/install.sh" >/dev/null 2>&1 &
   return 1
 }
 
@@ -134,7 +136,7 @@ if [ "$1" = say ]; then # runs after every Skill call; the message arrives as JS
 fi
 
 if ! command -v jq >/dev/null; then
-  [ "$(level)" = off ] || echo '{"systemMessage": "tts: jq is needed to read replies aloud (brew install jq). /tts off silences this."}'
+  [ "$(level)" = off ] || echo '{"systemMessage": "tts: jq is needed to read replies aloud (install it with brew or your package manager). /tts off silences this."}'
   exit 0
 fi
 trap 'n=$(notices) && jq -n --arg m "tts: $n" "{systemMessage: \$m}"' EXIT # the hook's only stdout
@@ -155,14 +157,14 @@ printf '%s' "$t" >"$text" # saved even when not spoken, for /tts again
   [ -n "$(find "$old" -prune -type l -mtime +14)" ] && rm "$old" && { [ -x "$home/venv/bin/python" ] || rm -f "$home/installed"; }
 } >/dev/null 2>&1 &
 [ "$(level)" = all ] || silent "level is $(level)"
-pgrep -qf "$marker-say" && silent "a tts:say message is playing" # the reply would cut it off; /tts again reads it
+pgrep -f "$marker-say" >/dev/null && silent "a tts:say message is playing" # the reply would cut it off; /tts again reads it
 
 # Speak only turns the user started or typed into; stay quiet for replies to background-task
 # notifications and other sessions, which would otherwise cut off a reply being read.
 # The transcript tags each turn's opener (.origin) and each mid-turn message (.attachment.origin);
 # read backwards, the first of either that settles it ends the scan. No answer fails open: speak.
 if [ -f "$transcript" ]; then
-  human=$(tail -r "$transcript" |
+  human=$({ command -v tac >/dev/null && tac "$transcript" || tail -r "$transcript"; } | # tac: Linux; tail -r: macOS
     jq -n 'first(inputs | if .type == "user" and .origin then .origin.kind == "human" elif .attachment.origin.kind == "human" then true else empty end)')
   [ "$human" = false ] && silent "turn not started by the user"
 fi

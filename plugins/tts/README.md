@@ -1,6 +1,6 @@
 # tts
 
-Reads Claude's finished replies aloud on macOS, in a natural voice that runs on your Mac ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)). No text or audio leaves your machine.
+Reads Claude's finished replies aloud on macOS and Linux, in a natural voice that runs on your computer ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)). No text or audio leaves your machine.
 
 ## Install
 
@@ -11,7 +11,7 @@ claude plugin install tts@yunusgulcu
 
 Claude Code doesn't update plugins from this marketplace unless you ask it to. Turn on auto-update in `/plugin`, under **Marketplaces**, `yunusgulcu`, or update by hand with `claude plugin update tts@yunusgulcu`.
 
-On first use the plugin sets itself up in the background (about 600 MB, a few minutes). Replies stay silent until that's done; `/tts` tells you if it's still setting up. Needs macOS with `jq` (built into macOS 15+). Tested on Apple Silicon with Claude Code 2.1.346.
+On first use the plugin sets itself up in the background (about 600 MB, a few minutes). Replies stay silent until that's done; `/tts` tells you if it's still setting up. Needs `jq`: built into macOS 15+; on Linux, install it with your package manager, along with PortAudio (`portaudio` on Fedora, `libportaudio2` on Debian and Ubuntu). Tested with Claude Code 2.1.346 on Apple Silicon, and on x86_64 Linux (Bazzite, Fedora 45, PipeWire).
 
 ## Use
 

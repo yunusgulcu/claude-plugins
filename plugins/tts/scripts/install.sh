@@ -1,16 +1,18 @@
 #!/bin/bash
 # One-time setup, started in the background by tts.sh: downloads uv, Python, the packages and the
 # voice model (~600 MB) into $CLAUDE_TTS_HOME, each pinned and checksum-verified. Safe to re-run;
-# tts.sh starts it under lockf, so only one runs at a time.
+# tts.sh starts it under lockf (flock on Linux), so only one runs at a time.
 here=$(cd "$(dirname "$0")" && pwd)
 home=${CLAUDE_TTS_HOME:-$HOME/.local/share/claude-tts}
 
 uv_version=0.13.13
-case $(uname -m) in
-  arm64) uv_arch=aarch64 uv_sha=9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5 ;;
-  *) uv_arch=x86_64 uv_sha=3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5 ;;
+case $(uname -s)-$(uname -m) in
+  Darwin-arm64) uv_target=aarch64-apple-darwin uv_sha=9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5 ;;
+  Darwin-*) uv_target=x86_64-apple-darwin uv_sha=3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5 ;;
+  Linux-aarch64) uv_target=aarch64-unknown-linux-gnu uv_sha=0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e ;;
+  *) uv_target=x86_64-unknown-linux-gnu uv_sha=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9 ;;
 esac
-uv_url=https://github.com/astral-sh/uv/releases/download/$uv_version/uv-$uv_arch-apple-darwin.tar.gz
+uv_url=https://github.com/astral-sh/uv/releases/download/$uv_version/uv-$uv_target.tar.gz
 python_version=3.12.12
 models_url=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 model_sha=7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
@@ -29,7 +31,7 @@ fail() { # tts.sh waits 10 minutes after a failure before starting us again
 stamp=$(cat "$here/install.sh" "$here/requirements.txt" | cksum)
 [ -f "$home/install-failed" ] || notice "Setting up the voice (one-time download, about 600 MB). Replies stay silent until it's done."
 
-sha() { shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1; }
+sha() { { sha256sum "$1" || shasum -a 256 "$1"; } 2>/dev/null | cut -d' ' -f1; } # sha256sum: Linux; shasum: macOS
 fetch() { # url sha256 destination; a partial download resumes on the next run
   [ "$(sha "$3")" = "$2" ] && return
   log "downloading ${3##*/}"

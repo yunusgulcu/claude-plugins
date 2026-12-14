@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+
+Runs on Linux too. Setup downloads the Linux build of uv, and the parts that used macOS-only commands (`lockf`, `pgrep -q`, `tail -r`) now use what Linux has. Linux needs `jq` and PortAudio from your package manager. Tested on x86_64; ARM Linux gets the matching uv build but is untested. Updating sets the voice up again once on macOS too (packages only, the model is kept).
+
 ## 0.2.1 - 2026-12-13
 
 Ask Claude to read something to you ("read me the plan", "read it out") and it says it aloud, at levels `all` and `important`, however long it is.

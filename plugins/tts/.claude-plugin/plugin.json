@@ -1,7 +1,7 @@
 {
   "name": "tts",
-  "description": "Reads Claude's replies aloud on macOS with a natural local voice (Kokoro).",
-  "version": "0.2.1",
+  "description": "Reads Claude's replies aloud on macOS and Linux with a natural local voice (Kokoro).",
+  "version": "0.3.0",
   "author": {
     "name": "Yunus Gülcü"
   },
@@ -12,6 +12,7 @@
     "speech",
     "voice",
     "macos",
+    "linux",
     "kokoro"
   ],
   "license": "GPL-3.0-only"
