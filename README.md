@@ -11,6 +11,7 @@ claude plugin install <plugin>@yunusgulcu
 | ------------------ | ----------------------------------------------------------------- |
 | [tts](plugins/tts) | Reads Claude's replies aloud on macOS and Linux with a natural local voice. |
 | [later](plugins/later) | A later list with dated reminders, kept out of Claude's context until you pick an item. |
+| [ask-once](plugins/ask-once) | Asks before the first ssh, scp or rsync, then lets them run until five minutes pass without one. |
 
 ## License
 

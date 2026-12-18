@@ -12,6 +12,10 @@
     {
       "name": "later",
       "source": "./plugins/later"
+    },
+    {
+      "name": "ask-once",
+      "source": "./plugins/ask-once"
     }
   ]
 }

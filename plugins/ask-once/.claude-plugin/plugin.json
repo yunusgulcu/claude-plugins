@@ -1,0 +1,31 @@
+{
+  "name": "ask-once",
+  "description": "Asks before the first ssh, scp or rsync of a session, then lets them run until five minutes pass without one. The command list and the pause are yours to set.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yunus Gülcü"
+  },
+  "repository": "https://github.com/yunusgulcu/claude-plugins",
+  "homepage": "https://github.com/yunusgulcu/claude-plugins/tree/main/plugins/ask-once",
+  "keywords": [
+    "permissions",
+    "guard",
+    "ssh",
+    "rsync"
+  ],
+  "license": "GPL-3.0-only",
+  "userConfig": {
+    "commands": {
+      "type": "string",
+      "title": "Commands",
+      "description": "Command names that ask first, separated by spaces.",
+      "default": "ssh scp sftp rsync ssh-copy-id sshpass autossh mosh sshfs"
+    },
+    "minutes": {
+      "type": "number",
+      "title": "Minutes a yes lasts",
+      "description": "A yes covers the listed commands until this many minutes pass without one of them running. 0: until the session ends.",
+      "default": 5
+    }
+  }
+}
