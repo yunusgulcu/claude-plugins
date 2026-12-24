@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-24
+
+Claude speaks up on its own only for something really important: a change in production waiting for your validation, a destructive action waiting for your approval, or something time-sensitive. It no longer does so to sum up a turn, report a finished task or ask an ordinary question. Asking it to read something to you works as before.
+
 ## 0.3.0 - 2026-12-14
 
 Runs on Linux too. Setup downloads the Linux build of uv, and the parts that used macOS-only commands (`lockf`, `pgrep -q`, `tail -r`) now use what Linux has. Linux needs `jq` and PortAudio from your package manager. Tested on x86_64; ARM Linux gets the matching uv build but is untested. Updating sets the voice up again once on macOS too (packages only, the model is kept).

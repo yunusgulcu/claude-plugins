@@ -116,7 +116,7 @@ if [ "$1" = command ]; then
 fi
 
 if [ "$1" = start ]; then # SessionStart: stdout becomes Claude's context. A skill description alone never got tts:say called, so the rules live here
-  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks plain text aloud, reaching a user who may be away from the screen. When the user asks you to read or say something to them (\"read me\", \"read it out\", \"say it\"), pass that text to tts:say. Otherwise speaking interrupts them, so keep it to one or two sentences they must know now, at two moments: right before you stop to ask them a question or wait for their decision, and when a task that ran for minutes finishes or fails. Everything else goes in your written reply as usual."
+  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks plain text aloud, reaching a user who may be away from the screen. When the user asks you to read or say something to them (\"read me\", \"read it out\", \"say it\"), pass that text to tts:say. Unasked, tts:say is a pager: page the user, in one or two sentences, when finding out at their next look at the screen would be too late. That means a change in production waiting for their validation, a destructive or irreversible action waiting for their approval, or something time-sensitive, such as an outage or a deadline about to pass. Everything else goes in your written reply, including questions, finished tasks and summaries."
   exit 0
 fi
 

@@ -29,7 +29,7 @@ On first use the plugin sets itself up in the background (about 600 MB, a few mi
 
 Only replies to messages you typed are read. Replies to background tasks stay silent, and code blocks are skipped. Links, long paths, commit hashes, keys and long numbers aren't spelled out: you hear the link's label or site, the file's name, or "a hash", "an ID", "a number". Settings apply to every session.
 
-Claude chooses to say something aloud when you need to hear it now: it's blocked on your decision, a long task finished or failed, or something broke. Ask it to read something to you ("read me the plan") and it says that aloud too. The message also shows on screen, in case you miss it. Only the main session does this, never its subagents. At `all`, a reply that ends while such a message is still playing isn't read, so it doesn't cut the message off; `/tts again` reads it.
+Claude chooses to say something aloud only when finding out later would cost you something: a change in production waits for your validation, a destructive action waits for your approval, or something time-sensitive needs you now. Finished tasks, summaries and ordinary questions stay in the written reply. Ask it to read something to you ("read me the plan") and it says that aloud too. The message also shows on screen, in case you miss it. Only the main session does this, never its subagents. At `all`, a reply that ends while such a message is still playing isn't read, so it doesn't cut the message off; `/tts again` reads it.
 
 ## What it stores
 
