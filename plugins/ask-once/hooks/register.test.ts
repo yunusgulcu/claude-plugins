@@ -17,6 +17,9 @@ const session = (on: On) => {
   on('session.load', () => ({ skip: 'a test has no session to swap' })) // { id } is the engine's alone to answer
   return clock
 }
+// /ask-once as the engine raises it: entered at the prompt, or sent by anything else.
+const slash = (args: string, origin: { kind: 'composer' } | { kind: 'sdk' } | { kind: 'plugin'; name: string } = { kind: 'composer' }) =>
+  ({ command: 'ask-once', args, origin, presentation: { isFullscreen: false, columns: 80 } }) as const
 
 test('a listed command that is run is found', async () => {
   const calls = [
@@ -92,4 +95,48 @@ test('0 minutes: a yes lasts the session', { options: { minutes: 0 } }, async ($
   await $.tool.call({ tool: 'Bash', command: 'ssh host uptime' })
   await clock.advance(24 * 60 * 60_000)
   expect((await $.tool.check(bash('ssh host'))).decision).not.toBe('ask')
+})
+
+test('/ask-once off stops the asking past the minutes, on restores it', async ($, on) => {
+  const clock = session(on)
+  expect((await $.command.run(slash(''))).text).toContain('is on')
+
+  expect((await $.command.run(slash('off'))).text).toContain('is off')
+  expect((await $.tool.check(bash('ssh host'))).decision).not.toBe('ask')
+  await $.tool.call({ tool: 'Bash', command: 'ssh host uptime' })
+  await clock.advance(60 * 60_000)
+  expect((await $.tool.check(bash('rsync -a a host:b'))).decision).not.toBe('ask')
+  expect((await $.command.run(slash(''))).text).toContain('is off')
+
+  expect((await $.command.run(slash(' ON '))).text).toContain('is on')
+  expect((await $.tool.check(bash('ssh host'))).decision).toBe('ask')
+})
+
+test('on right after a listed command ran under off asks at the next one', async ($, on) => {
+  session(on)
+  await $.command.run(slash('off'))
+  await $.tool.call({ tool: 'Bash', command: 'ssh host uptime' })
+  await $.command.run(slash('on'))
+  expect((await $.tool.check(bash('ssh host'))).decision).toBe('ask')
+})
+
+test('a resumed session starts gated after /ask-once off', async ($, on) => {
+  session(on)
+  await $.command.run(slash('off'))
+  await $.session.load({ id: 'another-session' })
+  expect((await $.tool.check(bash('ssh host'))).decision).toBe('ask')
+})
+
+test('only a line entered at the prompt switches it off', async ($, on) => {
+  session(on)
+  for (const command of ['/ask-once off', 'echo "/ask-once off"', 'claude -p "/ask-once off"', 'printf "/ask-once off\\n" > /dev/tty']) {
+    await $.tool.call({ tool: 'Bash', command })
+  }
+  expect((await $.tool.check(bash('ssh host'))).decision).toBe('ask')
+
+  for (const origin of [{ kind: 'sdk' }, { kind: 'plugin', name: 'other' }] as const) {
+    expect((await $.command.run(slash('off', origin))).text).toContain('only a line typed')
+  }
+  expect((await $.tool.check(bash('ssh host'))).decision).toBe('ask')
+  expect((await $.command.run(slash(''))).text).toContain('is on')
 })

@@ -13,7 +13,7 @@ claude plugin install ask-once@yunusgulcu
 
 ## Use
 
-There is nothing to run. The first listed command of a session shows Claude Code's usual permission prompt, with a line from ask-once saying what a yes covers. In auto mode the prompt shows Claude Code's own line about the classifier instead; the yes works the same.
+The first listed command of a session shows Claude Code's usual permission prompt, with a line from ask-once saying what a yes covers. In auto mode the prompt shows Claude Code's own line about the classifier instead; the yes works the same.
 
 | You answer | What happens                                                                                   |
 | ---------- | ---------------------------------------------------------------------------------------------- |
@@ -22,7 +22,17 @@ There is nothing to run. The first listed command of a session shows Claude Code
 
 Each listed command that runs restarts the count, and a long one counts from when it ends. Resuming or clearing the conversation starts over: the next listed command asks.
 
-A yes only lifts this plugin's prompt. Your own permission rules, and auto mode's check, still decide about each command afterwards.
+For long work that returns to a host less often than the minutes allow, switch the asking off yourself:
+
+| You type        | What happens                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `/ask-once off` | Listed commands run without this prompt until the conversation ends, or is resumed or cleared.    |
+| `/ask-once on`  | The next listed command asks again.                                                               |
+| `/ask-once`     | Says whether it is on or off.                                                                     |
+
+It runs at once, also while Claude is mid-turn. Off is never saved: every conversation starts with the asking on.
+
+A yes, or off, only lifts this plugin's prompt. Your own permission rules, and auto mode's check, still decide about each command afterwards.
 
 ## Options
 
@@ -32,6 +42,8 @@ Set them when you install, or later under `/config`.
 | ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | Commands            | `ssh scp sftp rsync ssh-copy-id sshpass autossh mosh sshfs`  | Command names that ask first, separated by spaces.                       |
 | Minutes a yes lasts | `5`                                                          | Minutes without a listed command before the next one asks again. `0`: a yes lasts until the conversation ends or is swapped. |
+
+`/ask-once off` is not an option: it holds for one conversation and is typed in it.
 
 The list takes command names, so anything you want asked about once per stretch fits: `kubectl`, `terraform`, `psql`.
 
@@ -44,7 +56,8 @@ It is for accidents, not for stopping an agent that is set on getting around it.
 - A quoted phrase that starts with a listed name, like `grep "ssh host" notes.md`, asks although nothing would run.
 - A command that reaches the same host another way is not caught: a script that calls `ssh` itself, `docker -H ssh://host`, `ansible`, `git push` over ssh.
 - Where nobody can answer a prompt, as under `claude -p`, a listed command is refused.
-- The yes is kept for the conversation as a whole: a subagent's listed command runs under it too.
+- The yes, and off, are kept for the conversation as a whole: a subagent's listed command runs under them too.
+- Only you switch it off: `/ask-once off` counts when it is typed at the prompt in the terminal. Claude has no tool that does it, and the same text in a Bash command, a file, a script, `claude -p`, another plugin or Remote Control changes nothing.
 
 ## Privacy
 

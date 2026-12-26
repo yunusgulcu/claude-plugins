@@ -1,7 +1,7 @@
 {
   "name": "ask-once",
   "description": "Asks before the first ssh, scp or rsync of a session, then lets them run until five minutes pass without one. The command list and the pause are yours to set.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Yunus Gülcü"
   },
