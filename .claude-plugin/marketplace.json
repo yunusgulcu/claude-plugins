@@ -16,6 +16,10 @@
     {
       "name": "ask-once",
       "source": "./plugins/ask-once"
+    },
+    {
+      "name": "watch-video",
+      "source": "./plugins/watch-video"
     }
   ]
 }

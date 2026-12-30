@@ -1,0 +1,18 @@
+{
+  "name": "watch-video",
+  "description": "Lets Claude watch a video: turns a Loom, YouTube or screen recording into screenshots of each screen, with what was said over them.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yunus Gülcü"
+  },
+  "repository": "https://github.com/yunusgulcu/claude-plugins",
+  "homepage": "https://github.com/yunusgulcu/claude-plugins/tree/main/plugins/watch-video",
+  "keywords": [
+    "video",
+    "screen-recording",
+    "loom",
+    "transcript",
+    "requirements"
+  ],
+  "license": "GPL-3.0-only"
+}
