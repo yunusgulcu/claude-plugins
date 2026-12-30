@@ -50,6 +50,16 @@ stop_playing() { pkill -f "$marker" && log "$1: stopped the player"; }
 
 ready() { # false until the setup matches this version of the plugin; starts it (the lock: one at a time)
   [ "$(cat "$home/installed" 2>/dev/null)" = "$(cat "$here/install.sh" "$here/requirements.txt" | cksum)" ] && return
+  set_up
+}
+
+turkish_ready() { # the Turkish model is downloaded the first time it's asked for
+  [ -f "$home/models/supertonic-3/voice_styles/F1.json" ] && return
+  mkdir -p "$home/models/supertonic-3" # tells install.sh to fetch it
+  set_up
+}
+
+set_up() { # starts install.sh in the background; always false: the voice isn't there yet
   [ -n "$(find "$home/install-failed" -mmin -10 2>/dev/null)" ] && return 1 # failed moments ago: don't hammer
   local lock=(lockf -s -t 0) # macOS; Linux has flock instead
   command -v lockf >/dev/null || lock=(flock -n)
@@ -57,7 +67,7 @@ ready() { # false until the setup matches this version of the plugin; starts it 
   return 1
 }
 
-speak() { # reason, text file[, player name]
+speak() { # reason, text file[, player name]; $turkish set: with the Turkish voice
   local keep vol speed
   vol=$(volume) speed=$(cat "$speedfile" 2>/dev/null || echo 1.1)
   stop_playing "new reading" # a new reply cuts off the previous one
@@ -66,7 +76,7 @@ speak() { # reason, text file[, player name]
     cp "$2" "${keep%.flac}.txt"
   fi
   log "speak ($1): $(wc -c <"$2" | tr -d ' ') chars, volume $vol%, speed $speed${keep:+, kept as ${keep##*/}}"
-  { TTS_HOME=$home TTS_SID=${sid:0:8} TTS_KEEP=$keep TTS_VOLUME=$vol TTS_SPEED=$speed \
+  { TTS_HOME=$home TTS_SID=${sid:0:8} TTS_KEEP=$keep TTS_VOLUME=$vol TTS_SPEED=$speed TTS_TURKISH=$turkish \
     "$home/venv/bin/python" -I "$here/tts.py" "${3:-$marker}" <"$2" 2>"$home/player.err" || {
     # the exception's type only: its message can quote the reply
     log_always "player failed (exit $?): $(grep -v '^ ' "$home/player.err" | tail -n 1 | cut -d: -f1)"
@@ -116,7 +126,7 @@ if [ "$1" = command ]; then
 fi
 
 if [ "$1" = start ]; then # SessionStart: stdout becomes Claude's context. A skill description alone never got tts:say called, so the rules live here
-  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks plain text aloud, reaching a user who may be away from the screen. When the user asks you to read or say something to them (\"read me\", \"read it out\", \"say it\"), pass that text to tts:say. Unasked, tts:say is a pager: page the user, in one or two sentences, when finding out at their next look at the screen would be too late. That means a change in production waiting for their validation, a destructive or irreversible action waiting for their approval, or something time-sensitive, such as an outage or a deadline about to pass. Everything else goes in your written reply, including questions, finished tasks and summaries."
+  [ "$(level)" = off ] || echo "Speech is on. The tts:say skill speaks plain text aloud, reaching a user who may be away from the screen. When the user asks you to read or say something to them (\"read me\", \"read it out\", \"say it\"), pass that text to tts:say. Start it with \"tr:\" if the text is Turkish, or it is read with English pronunciation; to read something in Turkish that isn't, translate it first. Unasked, tts:say is a pager: page the user, in one or two sentences, when finding out at their next look at the screen would be too late. That means a change in production waiting for their validation, a destructive or irreversible action waiting for their approval, or something time-sensitive, such as an outage or a deadline about to pass. Everything else goes in your written reply, including questions, finished tasks and summaries."
   exit 0
 fi
 
@@ -129,6 +139,11 @@ if [ "$1" = say ]; then # runs after every Skill call; the message arrives as JS
   [ "$(level)" != off ] || not_spoken "the user has turned speech off."
   [ -n "$msg" ] || not_spoken "pass the message as the skill's arguments."
   ready || not_spoken "the voice is still being set up."
+  turkish=
+  if [[ $msg == tr:* ]]; then
+    turkish=1 msg=${msg#tr:}; msg=${msg# }
+    turkish_ready || not_spoken "the Turkish voice is being downloaded (once, about 400 MB, a few minutes). Tell the user to ask again when it's ready."
+  fi
   printf '%s' "$msg" >"$home/said.txt"
   speak tts:say "$home/said.txt" "$marker-say"
   jq -n --arg m "Said aloud: $msg" '{systemMessage: $m}'

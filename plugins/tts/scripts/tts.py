@@ -1,10 +1,12 @@
 # Copyright (C) 2026 Yunus Gülcü
 # SPDX-License-Identifier: GPL-3.0-only
-# Speaks stdin with Kokoro as one continuous audio stream, rendering ahead of playback.
+# Speaks stdin as one continuous audio stream, rendering ahead of playback: with Kokoro, or with
+# Supertonic when TTS_TURKISH is set.
 # Run by tts.sh, which passes the settings as TTS_* variables; argv[1] is only its pkill -f marker.
 # `python3 tts.py check` tests speakable() and needs none of the setup.
 import os, queue, re, signal, sys, threading, time
 
+turkish = bool(os.environ.get("TTS_TURKISH"))
 A = r"A-Za-z0-9"
 UNSPEAKABLE = (  # in this order: each rule sees what the ones before it left
     (r"\[([^\]]+)\]\((?:[^\s()]|\([^\s()]*\))+\)", r"\1"),  # [label](address): the label
@@ -19,9 +21,12 @@ UNSPEAKABLE = (  # in this order: each rule sees what the ones before it left
 )
 
 
-def speakable(text):  # links, paths, hashes, keys and long numbers: a short stand-in is spoken instead
+IN_TURKISH = {"an ID": "bir kimlik", "a hash": "bir hash", "a number": "bir numara"}
+
+
+def speakable(text, turkish=False):  # links, paths, hashes, keys and long numbers: a short stand-in is spoken instead
     for pattern, spoken in UNSPEAKABLE:
-        text = re.sub(pattern, spoken, text)
+        text = re.sub(pattern, IN_TURKISH.get(spoken, spoken) if turkish else spoken, text)
     return text
 
 
@@ -42,6 +47,8 @@ if sys.argv[1:] == ["check"]:
         ("meeting-notes-for-the-board-2026-01-02 last_assistant_message", None),
     ):
         assert speakable(raw) == (want or raw), (raw, speakable(raw))
+    raw, want = "Commit 1a2b3c4'te, hesap 123456789012, [belge](https://example.com/a)", "Commit bir hash'te, hesap bir numara, belge"
+    assert speakable(raw, turkish=True) == want, speakable(raw, turkish=True)
     print("ok")
     sys.exit()
 
@@ -53,7 +60,12 @@ signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
 import numpy as np
 import sounddevice as sd
 import soundfile as sf
-from kokoro_onnx import SAMPLE_RATE, Kokoro
+
+if turkish:
+    from supertonic import TTS
+    SAMPLE_RATE = 44100
+else:
+    from kokoro_onnx import SAMPLE_RATE, Kokoro
 
 home, sid = os.environ["TTS_HOME"], os.environ["TTS_SID"]
 volume, speed = float(os.environ["TTS_VOLUME"]) / 100, float(os.environ["TTS_SPEED"])
@@ -79,7 +91,7 @@ def stopped():  # tts.sh's pkill: a newer reading or /tts off
 
 # A dot inside a file name or address (tts.py, .env, example.com) is spoken as "dot": Kokoro would
 # pause on it like a sentence end. Left alone: decimals (1.5) and letter abbreviations (e.g.).
-text = re.sub(r"(?<=\w\w)\.(?=[A-Za-z])|(?<=\w)\.(?=[A-Za-z]{2})|(?<![\w.])\.(?=[A-Za-z])", " dot ", speakable(sys.stdin.read()))
+text = re.sub(r"(?<=\w\w)\.(?=[A-Za-z])|(?<=\w)\.(?=[A-Za-z]{2})|(?<![\w.])\.(?=[A-Za-z])", " nokta " if turkish else " dot ", speakable(sys.stdin.read(), turkish))
 # Rendered a paragraph at a time, not a sentence at a time: with the sentences around it in view,
 # Kokoro varies its melody; alone, every sentence gets the same rise and fall. A paragraph is cut at
 # sentence ends only when it is too long to render in time (see budget below).
@@ -91,7 +103,22 @@ total = sum(len(p) for p in paragraphs)
 rendered = 0  # sentences
 kept = sf.SoundFile(keep, "w", samplerate=SAMPLE_RATE, channels=1, format="FLAC") if keep else None
 threading.Thread(target=stopped, daemon=True).start()
-kokoro = Kokoro(f"{home}/models/kokoro-v1.0.onnx", f"{home}/models/voices-v1.0.bin")
+if turkish:
+    supertonic = TTS(model_dir=f"{home}/models/supertonic-3", auto_download=False)
+    voice = supertonic.get_voice_style("F1")
+
+    def render(text):
+        for char in supertonic.model.text_processor.validate_text(text)[1]:  # it refuses text with any of these in it
+            text = text.replace(char, " ")
+        if not text.strip():
+            return np.zeros(0, dtype="float32")
+        audio, _ = supertonic.synthesize(text, voice_style=voice, lang="tr", speed=max(speed, 0.7))  # 0.7: its slowest
+        return audio.reshape(-1) * 1.35  # as loud as Kokoro
+else:
+    kokoro = Kokoro(f"{home}/models/kokoro-v1.0.onnx", f"{home}/models/voices-v1.0.bin")
+
+    def render(text):
+        return kokoro.create(text, voice="af_heart", lang="en-us", speed=speed)[0]
 chunks = queue.Queue()
 
 
@@ -113,7 +140,7 @@ player = threading.Thread(target=play)
 player.start()
 audio_end = None  # wall-clock time at which everything queued so far will have been played
 longest_gap = 0.0
-rate = 50.0  # characters rendered per second: a first guess, then measured on each chunk
+rate = 25.0 if turkish else 50.0  # characters rendered per second: a first guess, then measured on each chunk
 try:
     for sentences in paragraphs:
         while sentences:
@@ -125,7 +152,7 @@ try:
             while sentences and len(" ".join(chunk + sentences[:1])) <= budget:
                 chunk.append(sentences.pop(0))
             started = time.time()
-            audio, _ = kokoro.create(" ".join(chunk), voice="af_heart", lang="en-us", speed=speed)
+            audio = render(" ".join(chunk))
             now = time.time()
             rate = len(" ".join(chunk)) / (now - started)
             if kept:
@@ -144,6 +171,6 @@ finally:
     chunks.put(None)  # on a render error too, or the player thread waits forever and the process hangs
     if kept:
         kept.close()
-del kokoro  # free the model while the queued audio plays out
+kokoro = supertonic = None  # free the model while the queued audio plays out
 player.join()
 log(f"finished: {played:.0f}s played, {rendered}/{total} sentences, longest silence waiting for a render {longest_gap:.1f}s")

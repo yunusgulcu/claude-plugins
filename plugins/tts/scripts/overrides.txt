@@ -1,0 +1,1 @@
+huggingface-hub ; python_version < '0' # never installed: supertonic only needs it to download the model, which install.sh does with checksums

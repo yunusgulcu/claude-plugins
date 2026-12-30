@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-30
+
+Claude can read something out in Turkish: ask it to ("bunu Türkçe oku", "read me the summary in Turkish"). It uses a Turkish voice ([Supertonic 3](https://huggingface.co/Supertone/supertonic-3)), which also runs on your computer and is downloaded the first time you ask (about 400 MB). Finished replies are still read with the English voice, whatever language they're in. Updating sets the voice up again once (packages only, the model is kept).
+
 ## 0.3.1 - 2026-12-24
 
 Claude speaks up on its own only for something really important: a change in production waiting for your validation, a destructive action waiting for your approval, or something time-sensitive. It no longer does so to sum up a turn, report a finished task or ask an ordinary question. Asking it to read something to you works as before.

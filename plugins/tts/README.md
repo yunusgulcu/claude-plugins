@@ -31,6 +31,8 @@ Only replies to messages you typed are read. Replies to background tasks stay si
 
 Claude chooses to say something aloud only when finding out later would cost you something: a change in production waits for your validation, a destructive action waits for your approval, or something time-sensitive needs you now. Finished tasks, summaries and ordinary questions stay in the written reply. Ask it to read something to you ("read me the plan") and it says that aloud too. The message also shows on screen, in case you miss it. Only the main session does this, never its subagents. At `all`, a reply that ends while such a message is still playing isn't read, so it doesn't cut the message off; `/tts again` reads it.
 
+**Turkish:** ask Claude to read something out in Turkish ("bunu Türkçe oku", "read me the summary in Turkish") and it uses a Turkish voice, [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), also on your computer. The first time you ask, it downloads the voice (about 400 MB) and asks you to try again when it's ready. Its slowest speed is 0.7. Finished replies are always read with the English voice, Turkish ones too.
+
 ## What it stores
 
 Everything lives in the plugin's data folder, `~/.claude/plugins/data/tts-yunusgulcu`:
@@ -52,5 +54,7 @@ Claude Code deletes the data folder with the plugin, so nothing is left behind.
 Versions before 0.2.0 kept everything in `~/.local/share/claude-tts`. Updating moves it into the data folder and leaves a link in its place for two weeks, for sessions still running the old version. If you uninstall a version before 0.2.0, or within two weeks of updating from one, also run `rm -rf ~/.local/share/claude-tts`.
 
 ## License
+
+The Turkish voice model is under its own license, [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE), which rules out some uses. The plugin:
 
 GPL-3.0-only, see [LICENSE](../../LICENSE).
